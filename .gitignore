@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.supabase/
+node_modules/
+*.log
+*.pdf
+*.hwp
+*.docx
+*service_role*
+*secret*
