@@ -19,6 +19,7 @@
 <script src="./synonym-antonym-data-2025.js"></script>
 <script src="./synonym-antonym-data-june-2026.js"></script>
 <script src="./synonym-antonym-data-june-2026-grade2.js"></script>
+<script src="./synonym-antonym-data-june-2026-grade2-v2.js"></script>
 <script src="./synonym-antonym-data-june-2026-grade1.js"></script>
 <script src="./synonym-antonym-data-september-2025-grade2.js"></script>
 <script src="./synonym-antonym-data-june-2025-grade2.js"></script>
@@ -5299,7 +5300,7 @@ function defaultRelationCategories() {
   ];
 }
 function readRelationCategoryStore() {
-  const defaults={categories:defaultRelationCategories(),assignments:{"csat-2026-relations-18-42":"grade3","csat-2025-relations-18-42":"grade3","mock-2026-grade3-june-relations":"grade3","mock-2026-grade2-june-relations":"grade2","mock-2025-grade2-september-relations":"grade2","mock-2025-grade2-june-relations":"grade2","mock-2026-grade1-june-relations":"grade1","mock-2025-grade1-september-relations":"grade1","mock-2025-grade1-june-relations":"grade1"}};
+  const defaults={categories:defaultRelationCategories(),assignments:{"csat-2026-relations-18-42":"grade3","csat-2025-relations-18-42":"grade3","mock-2026-grade3-june-relations":"grade3","mock-2026-grade2-june-relations":"grade2","mock-2026-grade2-june-relations-v2":"grade2","mock-2025-grade2-september-relations":"grade2","mock-2025-grade2-june-relations":"grade2","mock-2026-grade1-june-relations":"grade1","mock-2025-grade1-september-relations":"grade1","mock-2025-grade1-june-relations":"grade1"}};
   try {
     const saved=JSON.parse(localStorage.getItem(RELATION_CATEGORIES_KEY)||"null");
     if(!saved?.categories?.length) return defaults;
@@ -5309,7 +5310,7 @@ function readRelationCategoryStore() {
 function saveRelationCategoryStore(store) { localStorage.setItem(RELATION_CATEGORIES_KEY,JSON.stringify(store)); }
 
 function readRelationSetNames() {
-  const defaults={"csat-2026-relations-18-42":"2026년 수능 동반어 게임","csat-2025-relations-18-42":"2025년 수능 동의어 반의어 게임","mock-2026-grade3-june-relations":"고3 6월 모평 동반어 게임","mock-2026-grade2-june-relations":"2026년 고2 6월 모평 동반어 게임","mock-2025-grade2-september-relations":"2025년 고2 9월 모평 동반어 게임","mock-2025-grade2-june-relations":"2025년 고2 6월 모평 동반어 게임","mock-2026-grade1-june-relations":"2026년 고1 6월 모평 동반어 게임","mock-2025-grade1-september-relations":"2025년 고1 9월 모평 동반어 게임","mock-2025-grade1-june-relations":"2025년 고1 6월 모평 동반어 게임"};
+  const defaults={"csat-2026-relations-18-42":"2026년 수능 동반어 게임","csat-2025-relations-18-42":"2025년 수능 동의어 반의어 게임","mock-2026-grade3-june-relations":"고3 6월 모평 동반어 게임","mock-2026-grade2-june-relations":"2026년 고2 6월 모평 동반어 게임","mock-2026-grade2-june-relations-v2":"2026년 고2 6월 모평 동반어 게임 ver.2","mock-2025-grade2-september-relations":"2025년 고2 9월 모평 동반어 게임","mock-2025-grade2-june-relations":"2025년 고2 6월 모평 동반어 게임","mock-2026-grade1-june-relations":"2026년 고1 6월 모평 동반어 게임","mock-2025-grade1-september-relations":"2025년 고1 9월 모평 동반어 게임","mock-2025-grade1-june-relations":"2025년 고1 6월 모평 동반어 게임"};
   try {
     const saved=JSON.parse(localStorage.getItem(RELATION_SET_NAMES_KEY)||"{}");
     if(saved["csat-2026-relations-18-42"]==="2026년 수능 동의어 반의어 베타버전") saved["csat-2026-relations-18-42"]=defaults["csat-2026-relations-18-42"];
@@ -5320,13 +5321,14 @@ function readRelationSetNames() {
 function saveRelationSetNames(names) { localStorage.setItem(RELATION_SET_NAMES_KEY,JSON.stringify(names)); }
 function readRelationSets() {
   const names=readRelationSetNames();
-  const raw=[window.DEFAULT_RELATION_SET,window.RELATION_SET_2025,window.RELATION_SET_JUNE_2026,window.RELATION_SET_JUNE_2026_GRADE2,window.RELATION_SET_SEPTEMBER_2025_GRADE2,window.RELATION_SET_JUNE_2025_GRADE2,window.RELATION_SET_JUNE_2026_GRADE1,window.RELATION_SET_SEPTEMBER_2025_GRADE1,window.RELATION_SET_JUNE_2025_GRADE1].filter(x=>x?.entries?.length);
+  const raw=[window.DEFAULT_RELATION_SET,window.RELATION_SET_2025,window.RELATION_SET_JUNE_2026,window.RELATION_SET_JUNE_2026_GRADE2,window.RELATION_SET_JUNE_2026_GRADE2_V2,window.RELATION_SET_SEPTEMBER_2025_GRADE2,window.RELATION_SET_JUNE_2025_GRADE2,window.RELATION_SET_JUNE_2026_GRADE1,window.RELATION_SET_SEPTEMBER_2025_GRADE1,window.RELATION_SET_JUNE_2025_GRADE1].filter(x=>x?.entries?.length);
   return raw.map(set=>applyRelationDictionary({...cloneJson(set),title:names[set.id]||set.title,examNumbers:set.examNumbers||[...new Set(set.entries.map(e=>e.examNo))].sort((a,b)=>a-b)}));
 }
 
 function applyRelationDictionary(set) {
   const dictionary = window.RELATION_DICTIONARY?.entries || {};
   const next = cloneJson(set);
+  if (next.meaningSource === "PDF 원문 한글 뜻") return next;
   const missingRelations={
     contribution:{synonyms:["input","donation","addition"]}, demand:{synonyms:["need","requirement","request"]},
     retail:{synonyms:["sale","selling","merchandising"]}, commercialization:{synonyms:["marketing","monetization","commodification"]},
@@ -5634,7 +5636,7 @@ function RelationSetNameEditor() {
   const sets=readRelationSets();
   const update=(id,value)=>{setNames(prev=>({...prev,[id]:value}));setSaved(false);};
   const save=()=>{const clean={...names};sets.forEach(set=>{if(!String(clean[set.id]||"").trim()) clean[set.id]=set.title;});saveRelationSetNames(clean);setNames(clean);setSaved(true);alert("게임 버튼 이름을 저장했습니다.");};
-  return <section style={{...lightPanelStyle(),padding:"16px",marginBottom:"12px",color:C.ink}}><div style={{display:"flex",justifyContent:"space-between",gap:"10px",alignItems:"center",marginBottom:"10px"}}><div><p style={{margin:0,color:C.teal,fontSize:"12px",fontWeight:900}}>게임 버튼 이름</p><h2 style={{margin:"3px 0",fontSize:"17px"}}>연도별 게임 이름 수정</h2></div><button onClick={save} style={navBtnStyle(true)}>{saved?"저장됨":"이름 저장"}</button></div><div style={{display:"grid",gap:"8px"}}>{sets.map(set=><label key={set.id} style={{display:"grid",gap:"4px",fontSize:"11px",color:C.muted}}>{set.id.includes("2025-grade2-september")?"2025 고2 9월 모평":set.id.includes("2025-grade2-june")?"2025 고2 6월 모평":set.id.includes("2025-grade1-september")?"2025 고1 9월 모평":set.id.includes("2025-grade1-june")?"2025 고1 6월 모평":set.id.includes("grade1")?"2026 고1 6월 모평":set.id.includes("grade2")?"2026 고2 6월 모평":set.id.includes("june")?"2026 고3 6월 모평":set.id.includes("2026")?"2026 수능":"2025 수능"}<input value={names[set.id]||set.title} onChange={e=>update(set.id,e.target.value)} style={lightInputStyle()}/></label>)}</div></section>;
+  return <section style={{...lightPanelStyle(),padding:"16px",marginBottom:"12px",color:C.ink}}><div style={{display:"flex",justifyContent:"space-between",gap:"10px",alignItems:"center",marginBottom:"10px"}}><div><p style={{margin:0,color:C.teal,fontSize:"12px",fontWeight:900}}>게임 버튼 이름</p><h2 style={{margin:"3px 0",fontSize:"17px"}}>연도별 게임 이름 수정</h2></div><button onClick={save} style={navBtnStyle(true)}>{saved?"저장됨":"이름 저장"}</button></div><div style={{display:"grid",gap:"8px"}}>{sets.map(set=><label key={set.id} style={{display:"grid",gap:"4px",fontSize:"11px",color:C.muted}}>{set.id.includes("2026-grade2-june-relations-v2")?"2026 고2 6월 모평 ver.2":set.id.includes("2025-grade2-september")?"2025 고2 9월 모평":set.id.includes("2025-grade2-june")?"2025 고2 6월 모평":set.id.includes("2025-grade1-september")?"2025 고1 9월 모평":set.id.includes("2025-grade1-june")?"2025 고1 6월 모평":set.id.includes("grade1")?"2026 고1 6월 모평":set.id.includes("grade2")?"2026 고2 6월 모평":set.id.includes("june")?"2026 고3 6월 모평":set.id.includes("2026")?"2026 수능":"2025 수능"}<input value={names[set.id]||set.title} onChange={e=>update(set.id,e.target.value)} style={lightInputStyle()}/></label>)}</div></section>;
 }
 
 function TeacherRelationPanel({ speak, classroomId }) {
