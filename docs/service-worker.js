@@ -1,4 +1,4 @@
-const CACHE_NAME = "mk-wc-game-v74-grade2-june-2026-v2";
+const CACHE_NAME = "mk-wc-game-v75-grade3-june-2026-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./synonym-antonym-data.js",
   "./synonym-antonym-data-2025.js",
   "./synonym-antonym-data-june-2026.js",
+  "./synonym-antonym-data-june-2026-grade3-v2.js",
   "./synonym-antonym-data-june-2026-grade2.js",
   "./synonym-antonym-data-june-2026-grade2-v2.js",
   "./synonym-antonym-data-september-2025-grade2.js",
